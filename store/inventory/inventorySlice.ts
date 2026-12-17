@@ -162,6 +162,21 @@ export const updateProduct = createAsyncThunk(
 );
 
 /**
+ * Uploads a product image file to the API and returns the updated product.
+ */
+export const uploadProductImage = createAsyncThunk(
+  'inventory/uploadProductImage',
+  async ({ id, file }: { id: number; file: File }, { rejectWithValue }) => {
+    try {
+      const res = await inventoryService.uploadProductImage(id, file);
+      return res.data.data as Product;
+    } catch (err) {
+      return rejectWithValue(extractErrorMessage(err, 'Failed to upload product image.'));
+    }
+  },
+);
+
+/**
  * Deletes a product via the API and returns its id so the reducer can
  * identify the affected entry (list refresh is handled by the caller).
  */

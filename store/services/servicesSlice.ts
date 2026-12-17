@@ -19,6 +19,7 @@ export interface Service {
   available_at_home: boolean;
   base_travel_fee?: number | null;
   logistics_fee_notes?: string | null;
+  image_url?: string | null;
   active?: boolean;
 }
 
@@ -30,6 +31,7 @@ export interface ServiceUpdateFields {
   available_at_home?: boolean;
   base_travel_fee?: number | null;
   logistics_fee_notes?: string | null;
+  image_url?: string | null;
   active?: boolean;
   providerName?: string;
   providerAddress?: string | null;
@@ -112,6 +114,21 @@ export const updateService = createAsyncThunk(
       return id;
     } catch (err) {
       return rejectWithValue(extractErrorMessage(err, 'Failed to update the service.'));
+    }
+  },
+);
+
+/**
+ * Uploads a service image file to the API and returns the updated service.
+ */
+export const uploadServiceImage = createAsyncThunk(
+  'services/uploadServiceImage',
+  async ({ id, file }: { id: number; file: File }, { rejectWithValue }) => {
+    try {
+      const res = await servicesService.uploadServiceImage(id, file);
+      return res.data.data as Service;
+    } catch (err) {
+      return rejectWithValue(extractErrorMessage(err, 'Failed to upload service image.'));
     }
   },
 );

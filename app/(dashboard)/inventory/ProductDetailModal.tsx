@@ -4,8 +4,10 @@ import { useState, type FormEvent } from 'react';
 import { X } from 'lucide-react';
 import { formatKwanza } from '@/lib/format';
 import { useAppDispatch } from '@/store/hooks';
-import { updateProduct, type Product, type ProductUpdateFields } from '@/store/inventory/inventorySlice';
+import { updateProduct, uploadProductImage, type Product, type ProductUpdateFields } from '@/store/inventory/inventorySlice';
 import { Section, InfoRow } from '@/components/DetailPanel';
+import { CatalogImageUpload } from '@/components/CatalogImageUpload';
+import { resolveMediaUrl } from '@/lib/api';
 import { useLocale } from '@/lib/i18n/LocaleContext';
 
 const baseInputClassName =
@@ -110,6 +112,7 @@ export function ProductDetailModal({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [pendingImageFile, setPendingImageFile] = useState<File | null>(null);
   const [form, setForm] = useState<FormState>({
     name: product.name,
     reference: product.reference,
@@ -197,14 +200,25 @@ export function ProductDetailModal({
     };
 
     const result = await dispatch(updateProduct({ id: product.id, fields }));
-    setSaving(false);
 
-    if (updateProduct.fulfilled.match(result)) {
-      onSaved(t('inventory.productDetail.updateSuccess', { name: form.name || product.reference }));
-      onClose();
-    } else {
+    if (!updateProduct.fulfilled.match(result)) {
+      setSaving(false);
       setError((result.payload as string) || t('inventory.productDetail.updateFailure'));
+      return;
     }
+
+    if (pendingImageFile) {
+      const imgResult = await dispatch(uploadProductImage({ id: product.id, file: pendingImageFile }));
+      if (!uploadProductImage.fulfilled.match(imgResult)) {
+        setSaving(false);
+        setError((imgResult.payload as string) || t('inventory.common.imageUploadFailed'));
+        return;
+      }
+    }
+
+    setSaving(false);
+    onSaved(t('inventory.productDetail.updateSuccess', { name: form.name || product.reference }));
+    onClose();
   };
 
   const isLubricant = product.category === 'lubricant' || !!(product.viscosity || product.engine_type || product.volume_liters);
@@ -469,14 +483,16 @@ export function ProductDetailModal({
                     onChange={(e) => updateField('intervalKm', e.target.value)}
                   />
                 </div>
-                <div>
-                  <label className={labelClassName}>{t('inventory.productDetail.imageUrl')}</label>
-                  <input
-                    className={fieldInputClassName()}
-                    value={form.imageUrl}
-                    onChange={(e) => updateField('imageUrl', e.target.value)}
-                  />
-                </div>
+                <CatalogImageUpload
+                  currentUrl={form.imageUrl}
+                  pendingFile={pendingImageFile}
+                  onSelectFile={setPendingImageFile}
+                  onClear={() => {
+                    setPendingImageFile(null);
+                    updateField('imageUrl', '');
+                  }}
+                  alt={form.name || product.reference}
+                />
               </Section>
 
               <Section title={t('inventory.productDetail.sectionSupplier')}>
@@ -589,6 +605,16 @@ export function ProductDetailModal({
                   value={product.interval_km != null ? `${product.interval_km} km` : '—'}
                 />
                 <InfoRow label={t('inventory.productDetail.synonymsLabel')} value={product.synonyms || '—'} />
+                {product.image_url && (
+                  <div className="pt-1">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={resolveMediaUrl(product.image_url)}
+                      alt={product.name}
+                      className="h-24 w-24 rounded-lg border border-border object-cover"
+                    />
+                  </div>
+                )}
               </Section>
 
               <Section title={t('inventory.productDetail.sectionStockPricing')}>

@@ -4,8 +4,10 @@ import { useState, type FormEvent } from 'react';
 import { X } from 'lucide-react';
 import { formatKwanza } from '@/lib/format';
 import { useAppDispatch } from '@/store/hooks';
-import { updateService, type Service, type ServiceUpdateFields } from '@/store/services/servicesSlice';
+import { updateService, uploadServiceImage, type Service, type ServiceUpdateFields } from '@/store/services/servicesSlice';
 import { Section, InfoRow } from '@/components/DetailPanel';
+import { CatalogImageUpload } from '@/components/CatalogImageUpload';
+import { resolveMediaUrl } from '@/lib/api';
 import { useLocale } from '@/lib/i18n/LocaleContext';
 
 const baseInputClassName =
@@ -35,6 +37,7 @@ type FormState = {
   providerAddress: string;
   providerProvince: string;
   providerPhone: string;
+  imageUrl: string;
 };
 
 /**
@@ -97,6 +100,7 @@ export function ServiceDetailModal({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [pendingImageFile, setPendingImageFile] = useState<File | null>(null);
   const [form, setForm] = useState<FormState>({
     serviceName: service.service_name,
     serviceCategory: service.service_category,
@@ -109,6 +113,7 @@ export function ServiceDetailModal({
     providerAddress: service.provider_address ?? '',
     providerProvince: service.provider_province ?? '',
     providerPhone: service.provider_phone ?? '',
+    imageUrl: service.image_url ?? '',
   });
 
   /**
@@ -149,17 +154,29 @@ export function ServiceDetailModal({
       providerAddress: form.providerAddress || null,
       providerProvince: form.providerProvince || null,
       providerPhone: form.providerPhone || null,
+      image_url: form.imageUrl || null,
     };
 
     const result = await dispatch(updateService({ id: service.id, fields }));
-    setSaving(false);
 
-    if (updateService.fulfilled.match(result)) {
-      onSaved(t('inventory.serviceDetail.updateSuccess', { name: form.serviceName || service.service_name }));
-      onClose();
-    } else {
+    if (!updateService.fulfilled.match(result)) {
+      setSaving(false);
       setError((result.payload as string) || t('inventory.serviceDetail.updateFailure'));
+      return;
     }
+
+    if (pendingImageFile) {
+      const imgResult = await dispatch(uploadServiceImage({ id: service.id, file: pendingImageFile }));
+      if (!uploadServiceImage.fulfilled.match(imgResult)) {
+        setSaving(false);
+        setError((imgResult.payload as string) || t('inventory.common.imageUploadFailed'));
+        return;
+      }
+    }
+
+    setSaving(false);
+    onSaved(t('inventory.serviceDetail.updateSuccess', { name: form.serviceName || service.service_name }));
+    onClose();
   };
 
   return (
@@ -189,6 +206,16 @@ export function ServiceDetailModal({
           {editing ? (
             <form onSubmit={handleSave} className="space-y-6">
               <Section title={t('inventory.serviceDetail.sectionService')}>
+                <CatalogImageUpload
+                  currentUrl={form.imageUrl}
+                  pendingFile={pendingImageFile}
+                  onSelectFile={setPendingImageFile}
+                  onClear={() => {
+                    setPendingImageFile(null);
+                    updateField('imageUrl', '');
+                  }}
+                  alt={form.serviceName || service.service_name}
+                />
                 <div>
                   <label className={labelClassName}>{t('inventory.serviceDetail.name')}</label>
                   <input
@@ -332,6 +359,16 @@ export function ServiceDetailModal({
           ) : (
             <div className="space-y-6">
               <Section title={t('inventory.serviceDetail.sectionService')}>
+                <CatalogImageUpload
+                  currentUrl={form.imageUrl}
+                  pendingFile={pendingImageFile}
+                  onSelectFile={setPendingImageFile}
+                  onClear={() => {
+                    setPendingImageFile(null);
+                    updateField('imageUrl', '');
+                  }}
+                  alt={form.serviceName || service.service_name}
+                />
                 <InfoRow label={t('inventory.serviceDetail.category')} value={service.service_category} />
                 <InfoRow label={t('inventory.serviceDetail.basePrice')} value={formatKwanza(service.service_base_price)} />
                 <InfoRow label={t('inventory.serviceDetail.duration')} value={`${service.service_duration_h} h`} />
@@ -348,6 +385,16 @@ export function ServiceDetailModal({
                   label={t('inventory.common.status')}
                   value={service.active === false ? t('inventory.common.inactive') : t('inventory.common.active')}
                 />
+                {service.image_url && (
+                  <div className="pt-1">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={resolveMediaUrl(service.image_url)}
+                      alt={service.service_name}
+                      className="h-24 w-24 rounded-lg border border-border object-cover"
+                    />
+                  </div>
+                )}
               </Section>
 
               <Section title={t('inventory.serviceDetail.sectionProvider')}>

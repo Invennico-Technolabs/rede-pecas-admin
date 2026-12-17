@@ -59,6 +59,37 @@ export const deleteProduct = (id: number) => {
 };
 
 /**
+ * Uploads a product image file (JPEG/PNG/WebP) as multipart form data.
+ */
+export const uploadProductImage = (id: number, file: File) => {
+  const formData = new FormData();
+  formData.append('image', file);
+  return api.post(`/admin/products/${id}/image`, formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+};
+
+export interface BulkImageUploadResult {
+  matchedCount: number;
+  unmatchedCount: number;
+  matched: { filename: string; reference: string; imageUrl: string }[];
+  unmatched: { filename: string; reason: string }[];
+}
+
+/**
+ * Bulk-uploads product images matched by SKU (`reference`) in filenames.
+ */
+export const bulkUploadProductImages = (files: File[]) => {
+  const formData = new FormData();
+  for (const file of files) {
+    formData.append('images', file);
+  }
+  return api.post<{ data: BulkImageUploadResult }>('/admin/products/images/bulk', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+};
+
+/**
  * Downloads the inventory import spreadsheet template as a blob.
  */
 export const downloadTemplate = () => {
