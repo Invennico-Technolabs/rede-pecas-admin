@@ -2,6 +2,17 @@ import axios from 'axios';
 
 const rawApiUrl = process.env.NEXT_PUBLIC_API_URL?.trim() || 'http://localhost:4000/v1';
 const API_URL = /^https?:\/\//i.test(rawApiUrl) ? rawApiUrl : `https://${rawApiUrl.replace(/^\/+/, '')}`;
+const API_ORIGIN = API_URL.replace(/\/v1\/?$/, '');
+
+/**
+ * Resolves a stored catalog/media URL (which may be a relative `/v1/media/...`
+ * path returned by the API or a full external URL) to a browser-loadable URL.
+ */
+export function resolveMediaUrl(url?: string | null): string {
+  if (!url) return '';
+  if (/^(https?:|blob:|data:)/i.test(url)) return url;
+  return `${API_ORIGIN}${url.startsWith('/') ? url : `/${url}`}`;
+}
 
 export const api = axios.create({
   baseURL: API_URL,

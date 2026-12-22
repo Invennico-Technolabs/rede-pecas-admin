@@ -1,14 +1,17 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Ban, CheckCircle2, Eye, Loader2, Pencil, Search, Trash2, Upload } from 'lucide-react';
+import { Ban, CheckCircle2, Eye, ImageIcon, Loader2, Pencil, Search, Trash2, Upload } from 'lucide-react';
 import { formatKwanza } from '@/lib/format';
+import { resolveMediaUrl } from '@/lib/api';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { deleteService, updateService, fetchServices } from '@/store/services/servicesSlice';
+import * as servicesService from '@/store/services/servicesService';
 import { Grid } from '@/components/Grid/Grid';
 import type { GridColumn } from '@/components/Grid/types';
 import { RowActionsMenu } from '@/components/RowActionsMenu';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
+import { BulkImageUploadModal } from '@/components/BulkImageUploadModal';
 import { ServiceDetailModal } from './ServiceDetailModal';
 import { useLocale } from '@/lib/i18n/LocaleContext';
 import type { Service } from './types';
@@ -29,6 +32,7 @@ export function ServicesGrid({
   const { services, status } = useAppSelector((state) => state.services);
   const [query, setQuery] = useState('');
   const [detailService, setDetailService] = useState<{ service: Service; editing: boolean } | null>(null);
+  const [bulkImagesOpen, setBulkImagesOpen] = useState(false);
   const [confirmDialog, setConfirmDialog] = useState<{
     title: string;
     message: string;
@@ -110,6 +114,29 @@ export function ServicesGrid({
 
   const columns: GridColumn<Service>[] = [
     {
+      key: 'actions',
+      header: t('inventory.services.columns.actions'),
+      align: 'left',
+      headerClassName: 'sticky left-0 z-10 bg-background',
+      cellClassName: 'sticky left-0 z-10 bg-background',
+      cell: (row) => (
+        <div className="flex justify-start">
+          <RowActionsMenu
+            actions={[
+              { label: t('inventory.services.viewService'), icon: Eye, onClick: () => setDetailService({ service: row, editing: false }) },
+              { label: t('inventory.services.editService'), icon: Pencil, onClick: () => setDetailService({ service: row, editing: true }) },
+              ...(row.active === false
+                ? [
+                    { label: t('inventory.services.activateService'), icon: CheckCircle2, onClick: () => handleActivate(row) },
+                    { label: t('inventory.services.deleteService'), icon: Trash2, destructive: true, onClick: () => handleDelete(row) },
+                  ]
+                : [{ label: t('inventory.services.deactivateService'), icon: Ban, destructive: true, onClick: () => handleDeactivate(row) }]),
+            ]}
+          />
+        </div>
+      ),
+    },
+    {
       key: 'provider_name',
       header: t('inventory.services.columns.providerName'),
       sortable: true,
@@ -158,6 +185,21 @@ export function ServicesGrid({
       sortable: true,
       sortValue: (row) => row.service_name,
       cell: (row) => <span className="font-semibold text-foreground">{row.service_name}</span>,
+    },
+    {
+      key: 'image_url',
+      header: t('inventory.services.columns.image'),
+      cell: (row) => {
+        const src = resolveMediaUrl(row.image_url);
+        return src ? (
+          <a href={src} target="_blank" rel="noreferrer" className="inline-flex items-center">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={src} alt={row.service_name} className="h-9 w-9 rounded-md border border-border object-cover" />
+          </a>
+        ) : (
+          <span className="text-sm text-muted-foreground">—</span>
+        );
+      },
     },
     {
       key: 'service_category',
@@ -230,27 +272,6 @@ export function ServicesGrid({
         </span>
       ),
     },
-    {
-      key: 'actions',
-      header: t('inventory.services.columns.actions'),
-      align: 'right',
-      cell: (row) => (
-        <div className="flex justify-end">
-          <RowActionsMenu
-            actions={[
-              { label: t('inventory.services.viewService'), icon: Eye, onClick: () => setDetailService({ service: row, editing: false }) },
-              { label: t('inventory.services.editService'), icon: Pencil, onClick: () => setDetailService({ service: row, editing: true }) },
-              ...(row.active === false
-                ? [
-                    { label: t('inventory.services.activateService'), icon: CheckCircle2, onClick: () => handleActivate(row) },
-                    { label: t('inventory.services.deleteService'), icon: Trash2, destructive: true, onClick: () => handleDelete(row) },
-                  ]
-                : [{ label: t('inventory.services.deactivateService'), icon: Ban, destructive: true, onClick: () => handleDeactivate(row) }]),
-            ]}
-          />
-        </div>
-      ),
-    },
   ];
 
   return (
@@ -268,6 +289,14 @@ export function ServicesGrid({
               className="w-full rounded-lg border border-input py-2.5 pl-9 pr-4 text-sm text-foreground placeholder:text-placeholder-color transition-all focus:border-transparent focus:outline-none focus:ring-2 focus:ring-ring"
             />
           </div>
+          <button
+            type="button"
+            onClick={() => setBulkImagesOpen(true)}
+            className="flex shrink-0 items-center justify-center gap-2 rounded-lg border border-border bg-background px-4 py-2.5 text-sm font-bold text-foreground shadow-sm transition-all hover:bg-accent"
+          >
+            <ImageIcon className="h-4 w-4" />
+            {t('inventory.common.bulkUploadImages')}
+          </button>
           <button
             type="button"
             onClick={onImportClick}
@@ -315,6 +344,15 @@ export function ServicesGrid({
           destructive
           onConfirm={confirmDialog.onConfirm}
           onCancel={() => setConfirmDialog(null)}
+        />
+      )}
+
+      {bulkImagesOpen && (
+        <BulkImageUploadModal
+          mode="services"
+          onUpload={servicesService.bulkUploadServiceImages}
+          onCompleted={() => dispatch(fetchServices())}
+          onClose={() => setBulkImagesOpen(false)}
         />
       )}
     </div>

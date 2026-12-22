@@ -295,6 +295,28 @@ export default function OrdersPage() {
 
   const columns: GridColumn<OrderRow>[] = [
     {
+      key: 'actions',
+      header: t('orders.columns.actions'),
+      align: 'left',
+      headerClassName: 'sticky left-0 z-10 bg-background',
+      cellClassName: 'sticky left-0 z-10 bg-background',
+      cell: (row) => {
+        const removableFromGrid = row.status === 'approved';
+        return (
+          <div className="flex justify-start">
+            <RowActionsMenu
+              actions={[
+                { label: t('orders.viewOrder'), icon: Eye, onClick: () => setViewOrderNumber(row.number) },
+                ...(removableFromGrid
+                  ? [{ label: t('orders.removeFromGrid'), icon: Trash2, onClick: () => handleCancel(row.number), destructive: true }]
+                  : []),
+              ]}
+            />
+          </div>
+        );
+      },
+    },
+    {
       key: 'number',
       header: t('orders.columns.order'),
       sortable: true,
@@ -500,26 +522,6 @@ export default function OrdersPage() {
       sortable: true,
       sortValue: (row) => row.sortTime,
       cell: (row) => <span className="text-xs text-muted-foreground">{row.time}</span>,
-    },
-    {
-      key: 'actions',
-      header: t('orders.columns.actions'),
-      align: 'right',
-      cell: (row) => {
-        const removableFromGrid = row.status === 'approved';
-        return (
-          <div className="flex justify-end">
-            <RowActionsMenu
-              actions={[
-                { label: t('orders.viewOrder'), icon: Eye, onClick: () => setViewOrderNumber(row.number) },
-                ...(removableFromGrid
-                  ? [{ label: t('orders.removeFromGrid'), icon: Trash2, onClick: () => handleCancel(row.number), destructive: true }]
-                  : []),
-              ]}
-            />
-          </div>
-        );
-      },
     },
   ];
 

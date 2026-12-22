@@ -75,6 +75,26 @@ export default function CustomersPage() {
 
   const columns: GridColumn<Customer>[] = [
     {
+      key: 'actions',
+      header: t('customers.columns.actions'),
+      align: 'left',
+      headerClassName: 'sticky left-0 z-10 bg-background',
+      cellClassName: 'sticky left-0 z-10 bg-background',
+      cell: (row) => (
+        <div className="flex justify-start">
+          <RowActionsMenu
+            actions={[
+              { label: t('customers.viewCustomer'), icon: Eye, onClick: () => setDetailCustomer({ customer: row, editing: false }) },
+              { label: t('customers.editCustomer'), icon: Pencil, onClick: () => setDetailCustomer({ customer: row, editing: true }) },
+              row.active
+                ? { label: t('customers.deactivateCustomer'), icon: UserX, onClick: () => handleToggleStatus(row, false), destructive: true }
+                : { label: t('customers.activateCustomer'), icon: UserCheck, onClick: () => handleToggleStatus(row, true) },
+            ]}
+          />
+        </div>
+      ),
+    },
+    {
       key: 'name',
       header: t('customers.columns.customer'),
       sortable: true,
@@ -151,24 +171,6 @@ export default function CustomersPage() {
       sortable: true,
       sortValue: (row) => row.createdAt,
       cell: (row) => <span className="text-xs text-muted-foreground">{row.createdAt}</span>,
-    },
-    {
-      key: 'actions',
-      header: t('customers.columns.actions'),
-      align: 'center',
-      cell: (row) => (
-        <div className="flex justify-end">
-          <RowActionsMenu
-            actions={[
-              { label: t('customers.viewCustomer'), icon: Eye, onClick: () => setDetailCustomer({ customer: row, editing: false }) },
-              { label: t('customers.editCustomer'), icon: Pencil, onClick: () => setDetailCustomer({ customer: row, editing: true }) },
-              row.active
-                ? { label: t('customers.deactivateCustomer'), icon: UserX, onClick: () => handleToggleStatus(row, false), destructive: true }
-                : { label: t('customers.activateCustomer'), icon: UserCheck, onClick: () => handleToggleStatus(row, true) },
-            ]}
-          />
-        </div>
-      ),
     },
   ];
 

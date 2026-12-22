@@ -1,14 +1,17 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Ban, CheckCircle2, Eye, Loader2, Pencil, Search, Trash2, Upload } from 'lucide-react';
+import { Ban, CheckCircle2, Eye, ImageIcon, Loader2, Pencil, Search, Trash2, Upload } from 'lucide-react';
 import { formatKwanza } from '@/lib/format';
+import { resolveMediaUrl } from '@/lib/api';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { deleteProduct, updateProduct, fetchProducts } from '@/store/inventory/inventorySlice';
+import * as inventoryService from '@/store/inventory/inventoryService';
 import { Grid } from '@/components/Grid/Grid';
 import type { GridColumn } from '@/components/Grid/types';
 import { RowActionsMenu } from '@/components/RowActionsMenu';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
+import { BulkImageUploadModal } from '@/components/BulkImageUploadModal';
 import { ProductDetailModal } from './ProductDetailModal';
 import { useLocale } from '@/lib/i18n/LocaleContext';
 import type { Product } from './types';
@@ -29,6 +32,7 @@ export function ProductsGrid({
   const { products, status } = useAppSelector((state) => state.inventory);
   const [query, setQuery] = useState('');
   const [detailProduct, setDetailProduct] = useState<{ product: Product; editing: boolean } | null>(null);
+  const [bulkImagesOpen, setBulkImagesOpen] = useState(false);
   const [confirmDialog, setConfirmDialog] = useState<{
     title: string;
     message: string;
@@ -108,6 +112,29 @@ export function ProductsGrid({
 
   const columns: GridColumn<Product>[] = [
     {
+      key: 'actions',
+      header: t('inventory.products.columns.actions'),
+      align: 'left',
+      headerClassName: 'sticky left-0 z-10 bg-background',
+      cellClassName: 'sticky left-0 z-10 bg-background',
+      cell: (row) => (
+        <div className="flex justify-start">
+          <RowActionsMenu
+            actions={[
+              { label: t('inventory.products.viewProduct'), icon: Eye, onClick: () => setDetailProduct({ product: row, editing: false }) },
+              { label: t('inventory.products.editProduct'), icon: Pencil, onClick: () => setDetailProduct({ product: row, editing: true }) },
+              ...(row.active === false
+                ? [
+                    { label: t('inventory.products.activateProduct'), icon: CheckCircle2, onClick: () => handleActivate(row) },
+                    { label: t('inventory.products.deleteProduct'), icon: Trash2, destructive: true, onClick: () => handleDelete(row) },
+                  ]
+                : [{ label: t('inventory.products.deactivateProduct'), icon: Ban, destructive: true, onClick: () => handleDeactivate(row) }]),
+            ]}
+          />
+        </div>
+      ),
+    },
+    {
       key: 'name',
       header: t('inventory.products.columns.name'),
       sortable: true,
@@ -115,11 +142,38 @@ export function ProductsGrid({
       cell: (row) => <span className="font-semibold text-foreground">{row.name}</span>,
     },
     {
+      key: 'image_url',
+      header: t('inventory.products.columns.imageUrl'),
+      cell: (row) => {
+        const src = resolveMediaUrl(row.image_url);
+        return src ? (
+          <a href={src} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm font-semibold text-primary underline">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={src} alt={row.name} className="h-9 w-9 rounded-md border border-border object-cover" />
+          </a>
+        ) : (
+          <span className="text-sm text-muted-foreground">—</span>
+        );
+      },
+    },
+    {
       key: 'supplier',
       header: t('inventory.products.columns.supplier'),
       sortable: true,
       sortValue: (row) => row.supplier ?? '',
       cell: (row) => <span className="text-sm text-muted-foreground">{row.supplier || '—'}</span>,
+    },
+    {
+      key: 'supplier_phone',
+      header: t('inventory.products.columns.supplierPhone'),
+      cell: (row) => <span className="font-mono text-sm text-muted-foreground">{row.supplier_phone || '—'}</span>,
+    },
+    {
+      key: 'supplier_address',
+      header: t('inventory.products.columns.supplierAddress'),
+      sortable: true,
+      sortValue: (row) => row.supplier_address ?? '',
+      cell: (row) => <span className="text-sm text-muted-foreground">{row.supplier_address || '—'}</span>,
     },
     {
       key: 'category',
@@ -277,18 +331,6 @@ export function ProductsGrid({
       cell: (row) => <span className="line-clamp-2 text-sm text-muted-foreground">{row.synonyms || '—'}</span>,
     },
     {
-      key: 'image_url',
-      header: t('inventory.products.columns.imageUrl'),
-      cell: (row) =>
-        row.image_url ? (
-          <a href={row.image_url} target="_blank" rel="noreferrer" className="text-sm font-semibold text-primary underline">
-            {t('inventory.products.viewImage')}
-          </a>
-        ) : (
-          <span className="text-sm text-muted-foreground">—</span>
-        ),
-    },
-    {
       key: 'status',
       header: t('inventory.products.columns.status'),
       align: 'center',
@@ -302,27 +344,6 @@ export function ProductsGrid({
         >
           {row.active === false ? t('inventory.common.inactive') : t('inventory.common.active')}
         </span>
-      ),
-    },
-    {
-      key: 'actions',
-      header: t('inventory.products.columns.actions'),
-      align: 'right',
-      cell: (row) => (
-        <div className="flex justify-end">
-          <RowActionsMenu
-            actions={[
-              { label: t('inventory.products.viewProduct'), icon: Eye, onClick: () => setDetailProduct({ product: row, editing: false }) },
-              { label: t('inventory.products.editProduct'), icon: Pencil, onClick: () => setDetailProduct({ product: row, editing: true }) },
-              ...(row.active === false
-                ? [
-                    { label: t('inventory.products.activateProduct'), icon: CheckCircle2, onClick: () => handleActivate(row) },
-                    { label: t('inventory.products.deleteProduct'), icon: Trash2, destructive: true, onClick: () => handleDelete(row) },
-                  ]
-                : [{ label: t('inventory.products.deactivateProduct'), icon: Ban, destructive: true, onClick: () => handleDeactivate(row) }]),
-            ]}
-          />
-        </div>
       ),
     },
   ];
@@ -342,6 +363,14 @@ export function ProductsGrid({
               className="w-full rounded-lg border border-input py-2.5 pl-9 pr-4 text-sm text-foreground placeholder:text-placeholder-color transition-all focus:border-transparent focus:outline-none focus:ring-2 focus:ring-ring"
             />
           </div>
+          <button
+            type="button"
+            onClick={() => setBulkImagesOpen(true)}
+            className="flex shrink-0 items-center justify-center gap-2 rounded-lg border border-border bg-background px-4 py-2.5 text-sm font-bold text-foreground shadow-sm transition-all hover:bg-accent"
+          >
+            <ImageIcon className="h-4 w-4" />
+            {t('inventory.common.bulkUploadImages')}
+          </button>
           <button
             type="button"
             onClick={onImportClick}
@@ -389,6 +418,15 @@ export function ProductsGrid({
           destructive
           onConfirm={confirmDialog.onConfirm}
           onCancel={() => setConfirmDialog(null)}
+        />
+      )}
+
+      {bulkImagesOpen && (
+        <BulkImageUploadModal
+          mode="products"
+          onUpload={inventoryService.bulkUploadProductImages}
+          onCompleted={() => dispatch(fetchProducts())}
+          onClose={() => setBulkImagesOpen(false)}
         />
       )}
     </div>

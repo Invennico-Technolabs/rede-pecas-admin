@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Boxes, LayoutDashboard, ShoppingCart, Users } from 'lucide-react';
+import { Bot, Boxes, LayoutDashboard, ShoppingCart, Users } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { fetchOrders } from '@/store/orders/ordersSlice';
@@ -14,6 +14,7 @@ const NAV_ITEMS: { href: string; labelKey: string; icon: LucideIcon }[] = [
   { href: '/orders', labelKey: 'nav.orders', icon: ShoppingCart },
   { href: '/inventory', labelKey: 'nav.inventory', icon: Boxes },
   { href: '/customers', labelKey: 'nav.customers', icon: Users },
+  { href: '/ai-usage', labelKey: 'nav.aiUsage', icon: Bot },
 ];
 
 /**
