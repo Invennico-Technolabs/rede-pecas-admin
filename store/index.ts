@@ -5,10 +5,12 @@ import inventoryReducer from './inventory/inventorySlice';
 import servicesReducer from './services/servicesSlice';
 import customersReducer from './customers/customersSlice';
 import analyticsReducer from './analytics/analyticsSlice';
+import aiUsageReducer from './aiUsage/aiUsageSlice';
+import aiSettingsReducer from './aiSettings/aiSettingsSlice';
 
 /**
  * Configures the root Redux store, combining every feature slice
- * (auth, orders, inventory, services, customers, analytics) into one state tree.
+ * (auth, orders, inventory, services, customers, analytics, aiUsage, aiSettings) into one state tree.
  */
 export const store = configureStore({
   reducer: {
@@ -18,6 +20,8 @@ export const store = configureStore({
     services: servicesReducer,
     customers: customersReducer,
     analytics: analyticsReducer,
+    aiUsage: aiUsageReducer,
+    aiSettings: aiSettingsReducer,
   },
 });
 

@@ -31,7 +31,7 @@ Set `NEXT_PUBLIC_API_URL` (and `BACKEND_API_URL`, unused by client code but kept
 
 ### State: Redux Toolkit, one slice per domain
 
-`store/{auth,orders,inventory,customers,analytics}/` — each domain has a `*Service.ts` (raw axios calls) and a `*Slice.ts` (createAsyncThunk wrapping the service calls + createSlice with `status`/`error` fields). `store/index.ts` combines all five reducers. `store/hooks.ts` exports typed `useAppDispatch`/`useAppSelector`. `store/provider.tsx` wraps the app in `<Provider>` from `app/layout.tsx`.
+`store/{auth,orders,inventory,services,customers,analytics,aiUsage,aiSettings}/` — each domain has a `*Service.ts` (raw axios calls) and a `*Slice.ts` (createAsyncThunk wrapping the service calls + createSlice with `status`/`error` fields). `store/index.ts` combines all the reducers. `aiUsage` backs the AI Usage module (`app/(dashboard)/ai-usage/`, sidebar entry): `GET /admin/ai/usage?month=YYYY-MM` (our estimated spend vs. the API's `AI_MONTHLY_BUDGET_USD`, Anthropic's real billed cost when the API has an Admin key, and remaining credit) and `PUT /admin/ai/credit` (admin enters the prepaid balance from the Anthropic Console — Anthropic has no API for it). `aiSettings` backs the module's Settings tab (`SettingsPanel.tsx`): `GET`/`PUT /admin/ai/settings` — AI on/off, model, monthly budget, alert thresholds, applied by the API immediately. `store/hooks.ts` exports typed `useAppDispatch`/`useAppSelector`. `store/provider.tsx` wraps the app in `<Provider>` from `app/layout.tsx`.
 
 When adding a new domain, follow the existing service+slice pair pattern rather than calling `api` directly from components.
 
