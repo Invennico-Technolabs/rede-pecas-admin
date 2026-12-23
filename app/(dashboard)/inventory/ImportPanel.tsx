@@ -21,6 +21,7 @@ import { parseWorkbookRows, type ParseResult } from './adapters';
 import * as inventoryService from '@/store/inventory/inventoryService';
 import type { UploadItemPayload } from '@/store/inventory/inventoryService';
 import { useLocale } from '@/lib/i18n/LocaleContext';
+import { MissingImagesNotice } from '@/components/MissingImagesNotice';
 
 type ParseError = { type: 'missing-columns'; missingColumns: string[] } | { type: 'empty' } | { type: 'unreadable' };
 type Stage = 'idle' | 'invalid' | 'ready';
@@ -133,9 +134,9 @@ function buildItemColumns(t: (path: string) => string): GridColumn<UploadItemPay
       cell: (row) => <span className="text-muted-foreground">{row.synonyms || '—'}</span>,
     },
     {
-      key: 'imageUrl',
-      header: t('inventory.products.columns.imageUrl'),
-      cell: (row) => <span className="text-muted-foreground">{row.imageUrl || '—'}</span>,
+      key: 'images',
+      header: t('inventory.products.columns.images'),
+      cell: (row) => <span className="text-muted-foreground">{row.images || '—'}</span>,
     },
     {
       key: 'supplierAddress',
@@ -472,6 +473,8 @@ export function ImportPanel({ onClose }: { onClose: () => void }) {
                   </ul>
                 </div>
               )}
+
+              {upload.status === 'succeeded' && <MissingImagesNotice missing={upload.result?.missingImages} />}
 
               {upload.status === 'failed' && (
                 <div className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/10 p-3">

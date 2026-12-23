@@ -4,10 +4,15 @@ import { useState, type FormEvent } from 'react';
 import { X } from 'lucide-react';
 import { formatKwanza } from '@/lib/format';
 import { useAppDispatch } from '@/store/hooks';
-import { updateProduct, uploadProductImage, type Product, type ProductUpdateFields } from '@/store/inventory/inventorySlice';
+import {
+  updateProduct,
+  uploadProductImage,
+  type CatalogImage,
+  type Product,
+  type ProductUpdateFields,
+} from '@/store/inventory/inventorySlice';
 import { Section, InfoRow } from '@/components/DetailPanel';
-import { CatalogImageUpload } from '@/components/CatalogImageUpload';
-import { resolveMediaUrl } from '@/lib/api';
+import { CatalogImageGallery } from '@/components/CatalogImageGallery';
 import { useLocale } from '@/lib/i18n/LocaleContext';
 
 const baseInputClassName =
@@ -48,7 +53,7 @@ type FormState = {
   volumeLiters: string;
   specification: string;
   intervalKm: string;
-  imageUrl: string;
+  images: CatalogImage[];
   synonyms: string;
   description: string;
 };
@@ -112,7 +117,7 @@ export function ProductDetailModal({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-  const [pendingImageFile, setPendingImageFile] = useState<File | null>(null);
+  const [pendingImageFiles, setPendingImageFiles] = useState<File[]>([]);
   const [form, setForm] = useState<FormState>({
     name: product.name,
     reference: product.reference,
@@ -138,7 +143,7 @@ export function ProductDetailModal({
     volumeLiters: product.volume_liters != null ? String(product.volume_liters) : '',
     specification: product.specification ?? '',
     intervalKm: product.interval_km != null ? String(product.interval_km) : '',
-    imageUrl: product.image_url ?? '',
+    images: product.image_list ?? [],
     synonyms: product.synonyms ?? '',
     description: product.description ?? '',
   });
@@ -194,7 +199,7 @@ export function ProductDetailModal({
       volume_liters: form.volumeLiters.trim() ? Number(form.volumeLiters) : null,
       specification: form.specification || null,
       interval_km: form.intervalKm.trim() ? Number(form.intervalKm) : null,
-      image_url: form.imageUrl || null,
+      images: form.images.map((img) => img.name),
       synonyms: form.synonyms || undefined,
       description: form.description || undefined,
     };
@@ -207,8 +212,9 @@ export function ProductDetailModal({
       return;
     }
 
-    if (pendingImageFile) {
-      const imgResult = await dispatch(uploadProductImage({ id: product.id, file: pendingImageFile }));
+    // New photos are added after the kept ones, in the order they were picked.
+    for (const file of pendingImageFiles) {
+      const imgResult = await dispatch(uploadProductImage({ id: product.id, file }));
       if (!uploadProductImage.fulfilled.match(imgResult)) {
         setSaving(false);
         setError((imgResult.payload as string) || t('inventory.common.imageUploadFailed'));
@@ -483,14 +489,12 @@ export function ProductDetailModal({
                     onChange={(e) => updateField('intervalKm', e.target.value)}
                   />
                 </div>
-                <CatalogImageUpload
-                  currentUrl={form.imageUrl}
-                  pendingFile={pendingImageFile}
-                  onSelectFile={setPendingImageFile}
-                  onClear={() => {
-                    setPendingImageFile(null);
-                    updateField('imageUrl', '');
-                  }}
+                <CatalogImageGallery
+                  editable
+                  images={form.images}
+                  onChange={(images) => updateField('images', images)}
+                  pendingFiles={pendingImageFiles}
+                  onPendingChange={setPendingImageFiles}
                   alt={form.name || product.reference}
                 />
               </Section>
@@ -605,16 +609,9 @@ export function ProductDetailModal({
                   value={product.interval_km != null ? `${product.interval_km} km` : '—'}
                 />
                 <InfoRow label={t('inventory.productDetail.synonymsLabel')} value={product.synonyms || '—'} />
-                {product.image_url && (
-                  <div className="pt-1">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={resolveMediaUrl(product.image_url)}
-                      alt={product.name}
-                      className="h-24 w-24 rounded-lg border border-border object-cover"
-                    />
-                  </div>
-                )}
+                <div className="pt-1">
+                  <CatalogImageGallery images={product.image_list ?? []} alt={product.name} />
+                </div>
               </Section>
 
               <Section title={t('inventory.productDetail.sectionStockPricing')}>

@@ -7,7 +7,8 @@ import { useLocale } from '@/lib/i18n/LocaleContext';
 
 /**
  * Reusable modal for bulk-uploading product or service images from the
- * administrator's computer, matched on the backend by SKU (`reference`) or Service ID.
+ * administrator's computer into the image library. Each file keeps its own
+ * name; the import sheet's images column links names to products/services.
  */
 export function BulkImageUploadModal({
   mode,
@@ -122,6 +123,22 @@ export function BulkImageUploadModal({
                   </span>
                 )}
               </div>
+
+              {!!result.unusedCount && (
+                <p className="text-2xs text-muted-foreground">
+                  {t('inventory.common.bulkImagesUnused', { count: result.unusedCount })}
+                </p>
+              )}
+
+              {result.matched.length > 0 && (
+                <ul className="max-h-32 space-y-1 overflow-y-auto text-2xs text-muted-foreground">
+                  {result.matched.map((m, idx) => (
+                    <li key={`${m.filename}-${idx}`} className="font-mono">
+                      {m.reference}
+                    </li>
+                  ))}
+                </ul>
+              )}
 
               {result.unmatched.length > 0 && (
                 <ul className="max-h-32 space-y-1 overflow-y-auto pt-1 text-2xs text-muted-foreground">

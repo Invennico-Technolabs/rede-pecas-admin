@@ -18,7 +18,7 @@ type OptionalStringField =
   | 'specification'
   | 'description'
   | 'synonyms'
-  | 'imageUrl'
+  | 'images'
   | 'brand';
 type OptionalNumberField = 'yearStart' | 'yearEnd' | 'volumeLiters' | 'intervalKm';
 type OptionalField = OptionalStringField | OptionalNumberField;
@@ -52,7 +52,8 @@ const OPTIONAL_COLUMN_ALIASES: Record<OptionalField, string[]> = {
   intervalKm: ['Interval Km', 'interval_km', 'intervalo_km'],
   description: ['Description', 'description', 'descricao', 'descrição'],
   synonyms: ['Synonyms', 'synonyms', 'sinonimos'],
-  imageUrl: ['Image Url', 'image_url', 'url_imagem'],
+  // Image-library names, e.g. "oil_filter_1, oil_filter_2". Old Image Url headers still map here.
+  images: ['Images', 'images', 'imagens', 'image_names', 'Image Url', 'image_url', 'url_imagem'],
   brand: ['Brand', 'brand', 'part_brand', 'marca'],
 };
 
@@ -144,7 +145,7 @@ export function parseWorkbookRows(rawRows: Record<string, unknown>[], headerRow:
     const specification = pickStr(row, 'specification');
     const description = pickStr(row, 'description');
     const synonyms = pickStr(row, 'synonyms');
-    const imageUrl = pickStr(row, 'imageUrl');
+    const images = pickStr(row, 'images');
     const brand = pickStr(row, 'brand');
 
     const yearStart = pickNum(row, 'yearStart');
@@ -178,7 +179,7 @@ export function parseWorkbookRows(rawRows: Record<string, unknown>[], headerRow:
       ...(intervalKm !== undefined ? { intervalKm } : {}),
       ...(description ? { description } : {}),
       ...(synonyms ? { synonyms } : {}),
-      ...(imageUrl ? { imageUrl } : {}),
+      ...(images ? { images } : {}),
       ...(brand ? { brand } : {}),
     });
   });

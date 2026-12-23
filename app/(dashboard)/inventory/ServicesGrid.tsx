@@ -192,9 +192,14 @@ export function ServicesGrid({
       cell: (row) => {
         const src = resolveMediaUrl(row.image_url);
         return src ? (
-          <a href={src} target="_blank" rel="noreferrer" className="inline-flex items-center">
+          <a href={src} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={src} alt={row.service_name} className="h-9 w-9 rounded-md border border-border object-cover" />
+            {(row.image_urls?.length ?? 0) > 1 && (
+              <span className="rounded-full bg-muted px-1.5 py-0.5 text-2xs font-semibold text-muted-foreground no-underline">
+                +{(row.image_urls?.length ?? 1) - 1}
+              </span>
+            )}
           </a>
         ) : (
           <span className="text-sm text-muted-foreground">—</span>
