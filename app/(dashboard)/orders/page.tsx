@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 import { Check, Eye, ListChecks, PackageX, Trash2, X } from 'lucide-react';
 import { formatKwanza } from '@/lib/format';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
@@ -17,6 +17,7 @@ import { OrderFilter } from './OrderFilter';
 import { PaymentProofModal } from './PaymentProofModal';
 import { OrderDetailModal } from './OrderDetailModal';
 import { StockConfirmationModal } from './StockConfirmationModal';
+import { OrderLinkWatcher } from './OrderLinkWatcher';
 import { toOrderRow } from './adapters';
 import { STOCK_STATUS_BADGE, STOCK_STATUS_LABEL_KEY } from './stockStatus';
 import type { FilterValue, OrderRow, OrderStatus } from './types';
@@ -528,6 +529,10 @@ export default function OrdersPage() {
   return (
     <div className="space-y-6">
       <Toast toast={toast} />
+      {/* Opens /orders?order=<number> links from the notifications bell. */}
+      <Suspense fallback={null}>
+        <OrderLinkWatcher onOpenOrder={setViewOrderNumber} />
+      </Suspense>
 
       <StatsPanel pendingCount={pending.length} approvedCount={approved.length} rejectedCount={rejected.length} />
 

@@ -33,6 +33,22 @@ export const en = {
     profile: 'Profile',
     logout: 'Log out',
   },
+  alerts: {
+    title: 'Notifications',
+    open: 'Notifications',
+    markAllRead: 'Mark all as read',
+    empty: 'No notifications yet.',
+    loadError: 'Could not load notifications.',
+    viewOrder: 'View order {number}',
+    types: {
+      payment_proof: 'Payment proof received',
+      in_person_payment: 'In-person payment requested',
+      order_status_request: 'Order status request',
+      supplier_inquiry: 'Supplier inquiry',
+      ai_budget_alert: 'AI budget alert',
+      other: 'Notification',
+    },
+  },
   dashboard: {
     title: 'Dashboard',
     subtitle: 'Platform totals across customers, inventory and orders.',

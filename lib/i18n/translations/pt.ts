@@ -35,6 +35,22 @@ export const pt: Dictionary = {
     profile: 'Perfil',
     logout: 'Terminar sessão',
   },
+  alerts: {
+    title: 'Notificações',
+    open: 'Notificações',
+    markAllRead: 'Marcar todas como lidas',
+    empty: 'Ainda não há notificações.',
+    loadError: 'Não foi possível carregar as notificações.',
+    viewOrder: 'Ver pedido {number}',
+    types: {
+      payment_proof: 'Comprovativo de pagamento recebido',
+      in_person_payment: 'Pagamento presencial solicitado',
+      order_status_request: 'Pedido de estado da encomenda',
+      supplier_inquiry: 'Consulta a fornecedor',
+      ai_budget_alert: 'Alerta de orçamento de IA',
+      other: 'Notificação',
+    },
+  },
   dashboard: {
     title: 'Painel',
     subtitle: 'Totais da plataforma em clientes, inventário e encomendas.',
