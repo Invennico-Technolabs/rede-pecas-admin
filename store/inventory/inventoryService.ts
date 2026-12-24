@@ -26,7 +26,8 @@ export interface UploadItemPayload {
   intervalKm?: number;
   description?: string;
   synonyms?: string;
-  imageUrl?: string;
+  /** The sheet's images cell as typed, e.g. "oil_filter_1, oil_filter_2" (preview only). */
+  images?: string;
   brand?: string;
 }
 
@@ -70,6 +71,8 @@ export const uploadProductImage = (id: number, file: File) => {
 };
 
 export interface BulkImageUploadResult {
+  /** Images that no product/service lists yet (add their names to a sheet). */
+  unusedCount?: number;
   matchedCount: number;
   unmatchedCount: number;
   matched: { filename: string; reference: string; imageUrl: string }[];
@@ -77,7 +80,8 @@ export interface BulkImageUploadResult {
 }
 
 /**
- * Bulk-uploads product images matched by SKU (`reference`) in filenames.
+ * Bulk-uploads product images into the image library; each keeps its own
+ * file name, which the import sheet's images column refers to.
  */
 export const bulkUploadProductImages = (files: File[]) => {
   const formData = new FormData();

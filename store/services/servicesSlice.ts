@@ -1,6 +1,7 @@
 import { createAsyncThunk, createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import axios from 'axios';
 import * as servicesService from './servicesService';
+import type { CatalogImage } from '../inventory/inventorySlice';
 
 export interface Service {
   id: number;
@@ -19,6 +20,13 @@ export interface Service {
   available_at_home: boolean;
   base_travel_fee?: number | null;
   logistics_fee_notes?: string | null;
+  /** Image-library names in order; the first is the main photo. */
+  images?: string[];
+  /** Every listed image with its URL (null while the file isn't uploaded yet). */
+  image_list?: CatalogImage[];
+  /** URLs of the photos that can be shown, in order. */
+  image_urls?: string[];
+  /** The main photo's URL (derived by the API from images). */
   image_url?: string | null;
   active?: boolean;
 }
@@ -31,7 +39,8 @@ export interface ServiceUpdateFields {
   available_at_home?: boolean;
   base_travel_fee?: number | null;
   logistics_fee_notes?: string | null;
-  image_url?: string | null;
+  /** Image names in the order to keep (reorder/remove); new files are uploaded separately. */
+  images?: string[];
   active?: boolean;
   providerName?: string;
   providerAddress?: string | null;
@@ -40,6 +49,8 @@ export interface ServiceUpdateFields {
 }
 
 export interface ServiceUploadResult {
+  /** Image names in the sheet with no uploaded file yet (the rows still imported). */
+  missingImages?: { record: string; name: string }[];
   inserted: number;
   updated: number;
   skipped?: { row: number; reasons: string[] }[];

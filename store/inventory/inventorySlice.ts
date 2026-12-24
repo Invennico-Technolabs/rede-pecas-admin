@@ -2,6 +2,12 @@ import { createAsyncThunk, createSlice, type PayloadAction } from '@reduxjs/tool
 import axios from 'axios';
 import * as inventoryService from './inventoryService';
 
+
+/** One image of a product or service: its library name and URL (null while not uploaded). */
+export interface CatalogImage {
+  name: string;
+  url: string | null;
+}
 export interface VehicleFit {
   make: string;
   model: string | null;
@@ -43,6 +49,13 @@ export interface Product {
   volume_liters?: number | null;
   specification?: string | null;
   interval_km?: number | null;
+  /** Image-library names in order; the first is the main photo. */
+  images?: string[];
+  /** Every listed image with its URL (null while the file isn't uploaded yet). */
+  image_list?: CatalogImage[];
+  /** URLs of the photos that can be shown, in order. */
+  image_urls?: string[];
+  /** The main photo's URL (derived by the API from images). */
   image_url?: string | null;
   active?: boolean;
   // Every compatible-vehicle fit on file for this product — vehicle_make/
@@ -77,7 +90,8 @@ export interface ProductUpdateFields {
   volume_liters?: number | null;
   specification?: string | null;
   interval_km?: number | null;
-  image_url?: string | null;
+  /** Image names in the order to keep (reorder/remove); new files are uploaded separately. */
+  images?: string[];
   synonyms?: string;
   description?: string;
 }
@@ -86,6 +100,8 @@ export interface UploadResult {
   inserted: number;
   updated: number;
   skipped?: { row: number; reasons: string[] }[];
+  /** Image names in the sheet with no uploaded file yet (the rows still imported). */
+  missingImages?: { record: string; name: string }[];
 }
 
 interface InventoryState {

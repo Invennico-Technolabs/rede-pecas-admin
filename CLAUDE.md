@@ -51,6 +51,12 @@ Presentational, domain-agnostic sortable/paginated table used by orders, invento
 
 `app/(dashboard)/inventory/adapters.ts` parses uploaded Excel/CSV rows client-side (via `xlsx`, loaded elsewhere in the upload flow), matching many Portuguese/English header name variants (`COLUMN_ALIASES`) before normalizing to `UploadItemPayload`. Rows missing a reference or name are dropped and counted in `skippedCount`; columns with no matching header anywhere are reported in `missingColumns` for the UI to surface.
 
+The parsed rows are only a preview: the raw file is sent to the API (`/admin/inventory/import`, `/admin/services/import`), which does the real parsing. Its result can include `missingImages` (image names in the sheet with no uploaded file yet), shown by `components/MissingImagesNotice.tsx`.
+
+### Catalog images
+
+Product and service images come from the API's named image library: each record has `images` (names, first = main photo), `image_list` (`{ name, url | null }`, null = not uploaded yet), `image_urls` and a derived `image_url` (main photo, used by the grids). `components/CatalogImageGallery.tsx` shows them in the detail modals; in edit mode it reorders/removes (saved as `images` in the PATCH) and queues new files, which the modal uploads one by one after the PATCH (each upload appends to the list). `BulkImageUploadModal` uploads files under their own names; the sheet's `images` column links names to rows.
+
 ## Conventions
 
 - **UI text and code identifiers are English**, unlike the prior Vite version. The one Portuguese-locale holdout is currency formatting: `lib/format.ts`'s `formatKwanza` uses `Intl.NumberFormat('pt-AO', { currency: 'AOA' })`. Don't reintroduce Portuguese domain names in new code.
