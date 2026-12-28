@@ -367,6 +367,8 @@ export const en = {
     administrator: 'Administrator',
     email: 'Email',
     phone: 'Phone',
+    alertLanguage: 'WhatsApp alert language',
+    alertLanguageHint: 'Alerts sent to your phone use this language. It does not change the panel.',
     editProfile: {
       edit: 'Edit',
       cancel: 'Cancel',

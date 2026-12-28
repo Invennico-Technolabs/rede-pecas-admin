@@ -2,11 +2,16 @@ import { createAsyncThunk, createSlice, type PayloadAction } from '@reduxjs/tool
 import axios from 'axios';
 import { login, getProfile, updateProfile, logout as logoutRequest } from './authService';
 
+/** Language of the WhatsApp alerts an admin receives (independent of the panel's own language). */
+export type AlertLocale = 'pt' | 'en';
+
 export interface AdminProfile {
   id: number;
   name: string;
   email: string;
   phone: string;
+  /** Missing in sessions stored before this field existed, until the profile is refetched. */
+  locale?: AlertLocale;
 }
 
 interface AuthTokens {
@@ -75,12 +80,12 @@ export const fetchAdminProfile = createAsyncThunk('auth/fetchAdminProfile', asyn
 });
 
 /**
- * Updates the current admin's name/email via the API and returns the
+ * Updates the current admin's name/email/alert language via the API and returns the
  * refreshed profile for the reducer to store.
  */
 export const updateAdminProfile = createAsyncThunk(
   'auth/updateAdminProfile',
-  async (fields: { name?: string; email?: string }, { rejectWithValue }) => {
+  async (fields: { name?: string; email?: string; locale?: AlertLocale }, { rejectWithValue }) => {
     try {
       const res = await updateProfile(fields);
       return res.data as ProfileResponsePayload;

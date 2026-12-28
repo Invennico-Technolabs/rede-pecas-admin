@@ -1,20 +1,23 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
-import { Mail, Pencil, Phone, UserRound } from 'lucide-react';
+import { Languages, Mail, Pencil, Phone, UserRound } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { fetchAdminProfile, updateAdminProfile } from '@/store/auth/authSlice';
+import { fetchAdminProfile, updateAdminProfile, type AlertLocale } from '@/store/auth/authSlice';
 import { ChangePasswordForm } from './ChangePasswordForm';
 import { Toast } from '@/components/dashboard/Toast';
 import { useToast } from '@/components/dashboard/useToast';
 import { useLocale } from '@/lib/i18n/LocaleContext';
+
+// Language names stay in their own language, whatever the panel is set to.
+const ALERT_LANGUAGES: Record<AlertLocale, string> = { pt: 'Português', en: 'English' };
 
 const inputClassName =
   'w-full rounded-lg border border-input px-3 py-2 text-sm text-foreground placeholder:text-placeholder-color transition-all focus:border-transparent focus:outline-none focus:ring-2 focus:ring-ring';
 
 /**
  * Profile page: loads and displays the logged-in admin's account info (with
- * an inline edit mode for name/email) alongside the change-password form.
+ * an inline edit mode for name/email/WhatsApp alert language) alongside the change-password form.
  */
 export default function ProfilePage() {
   const dispatch = useAppDispatch();
@@ -25,14 +28,18 @@ export default function ProfilePage() {
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-  const [form, setForm] = useState({ name: '', email: '' });
+  const [form, setForm] = useState<{ name: string; email: string; locale: AlertLocale }>({
+    name: '',
+    email: '',
+    locale: 'pt',
+  });
 
   useEffect(() => {
     dispatch(fetchAdminProfile());
   }, [dispatch]);
 
   const startEditing = () => {
-    setForm({ name: admin?.name ?? '', email: admin?.email ?? '' });
+    setForm({ name: admin?.name ?? '', email: admin?.email ?? '', locale: admin?.locale ?? 'pt' });
     setError('');
     setEditing(true);
   };
@@ -42,7 +49,7 @@ export default function ProfilePage() {
     setSaving(true);
     setError('');
 
-    const result = await dispatch(updateAdminProfile({ name: form.name, email: form.email }));
+    const result = await dispatch(updateAdminProfile(form));
     setSaving(false);
 
     if (updateAdminProfile.fulfilled.match(result)) {
@@ -120,6 +127,21 @@ export default function ProfilePage() {
                   disabled
                 />
               </div>
+              <div>
+                <label htmlFor="alert-language" className="mb-1 block text-2xs font-semibold text-muted-foreground">
+                  {t('profile.alertLanguage')}
+                </label>
+                <select
+                  id="alert-language"
+                  className={inputClassName}
+                  value={form.locale}
+                  onChange={(e) => setForm({ ...form, locale: e.target.value as AlertLocale })}
+                >
+                  <option value="pt">{ALERT_LANGUAGES.pt}</option>
+                  <option value="en">{ALERT_LANGUAGES.en}</option>
+                </select>
+                <p className="mt-1 text-2xs text-muted-foreground">{t('profile.alertLanguageHint')}</p>
+              </div>
 
               {error && <p className="text-xs text-destructive">{error}</p>}
 
@@ -158,6 +180,17 @@ export default function ProfilePage() {
                 <div>
                   <dt className="text-2xs font-semibold text-muted-foreground">{t('profile.phone')}</dt>
                   <dd className="text-sm font-semibold text-foreground">{admin?.phone ?? '—'}</dd>
+                </div>
+              </div>
+              <div className="flex items-center gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+                  <Languages className="h-4 w-4" />
+                </span>
+                <div>
+                  <dt className="text-2xs font-semibold text-muted-foreground">{t('profile.alertLanguage')}</dt>
+                  <dd className="text-sm font-semibold text-foreground">
+                    {admin?.locale ? ALERT_LANGUAGES[admin.locale] : '—'}
+                  </dd>
                 </div>
               </div>
             </dl>
