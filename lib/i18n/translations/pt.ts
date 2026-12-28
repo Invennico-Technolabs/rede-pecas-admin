@@ -369,6 +369,8 @@ export const pt: Dictionary = {
     administrator: 'Administrador',
     email: 'Email',
     phone: 'Telefone',
+    alertLanguage: 'Idioma dos alertas do WhatsApp',
+    alertLanguageHint: 'Os alertas enviados para o seu telefone usam este idioma. Não altera o painel.',
     editProfile: {
       edit: 'Editar',
       cancel: 'Cancelar',

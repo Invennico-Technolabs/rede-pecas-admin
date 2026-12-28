@@ -29,9 +29,9 @@ export const getProfile = () => {
 };
 
 /**
- * Updates the currently authenticated admin's name and/or email.
+ * Updates the currently authenticated admin's name, email and/or WhatsApp alert language.
  */
-export const updateProfile = (fields: { name?: string; email?: string }) => {
+export const updateProfile = (fields: { name?: string; email?: string; locale?: 'pt' | 'en' }) => {
   return api.patch('/admin/profile', fields);
 };
 
