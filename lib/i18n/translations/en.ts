@@ -1,5 +1,6 @@
 export const en = {
   common: {
+    example: 'e.g. {value}',
     cancel: 'Cancel',
     save: 'Save',
     saving: 'Saving…',
@@ -99,7 +100,7 @@ export const en = {
     },
     orders: {
       title: 'Orders',
-      subtitleDaily: 'Last 24 hours by hour, by status',
+      subtitleDaily: 'Last 24 hours by hour (UTC), by status',
       subtitleMonthly: 'Last 30 days by day, by status',
       subtitleYearly: 'Last 12 months by month, by status',
       loading: 'Loading orders…',
@@ -111,7 +112,7 @@ export const en = {
     },
     revenue: {
       title: 'Revenue',
-      subtitleDaily: 'Approved orders, last 24 hours by hour',
+      subtitleDaily: 'Approved orders, last 24 hours by hour (UTC)',
       subtitleMonthly: 'Approved orders, last 30 days by day',
       subtitleYearly: 'Approved orders, last 12 months by month',
       loading: 'Loading revenue…',
@@ -210,6 +211,7 @@ export const en = {
     },
   },
   orders: {
+    awaitingConfirmation: 'Awaiting confirmation',
     paymentStatus: {
       pending: 'Pending',
       approved: 'Approved',
@@ -302,7 +304,7 @@ export const en = {
       rejectMessage: 'The customer will be notified immediately. This cannot be undone.',
       rejectConfirm: 'Reject',
       confirmStockTitle: 'Confirm stock for order #{number}?',
-      confirmStockMessage: 'The proforma and payment-method options will be sent to the customer immediately.',
+      confirmStockMessage: 'The customer is told the part is available, then answers the installation and delivery questions. The proforma and payment options are sent after that.',
       confirmStockConfirm: 'Confirm Stock',
       markUnavailableTitle: 'Mark order #{number} as stock-unavailable?',
       markUnavailableMessage: 'The customer will be notified immediately. This cannot be undone.',
@@ -616,6 +618,9 @@ export const en = {
       quantity: 'Quantity',
       description: 'Description',
       synonymsLabel: 'Synonyms / search keywords',
+      synonymsPlaceholder: 'e.g. oil filter, engine filter',
+      deliveryPlaceholder: 'e.g. Today',
+      supplierEditHint: 'Changes here apply to every product of this supplier. Typing the name of another existing supplier moves only this product to it.',
       sectionClassification: 'Classification',
       category: 'Category',
       subcategory: 'Subcategory',

@@ -68,7 +68,8 @@ export function recentMonths(count = 6): string[] {
   });
 }
 
-/** Formats an ISO timestamp as a short local date and time. */
+/** Formats an ISO timestamp as "DD/MM/YYYY HH:mm UTC", the format the API uses everywhere else. */
 export function formatDateTime(iso: string): string {
-  return new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+  const [day, time] = new Date(iso).toISOString().split('T');
+  return `${day.split('-').reverse().join('/')} ${time.slice(0, 5)} UTC`;
 }

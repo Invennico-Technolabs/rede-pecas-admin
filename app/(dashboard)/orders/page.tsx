@@ -354,7 +354,14 @@ export default function OrdersPage() {
       sortable: true,
       align: 'right',
       sortValue: (row) => row.price,
-      cell: (row) => <span className="font-semibold text-foreground">{formatKwanza(row.price)}</span>,
+      cell: (row) => (
+        <div>
+          <span className="font-semibold text-foreground">{formatKwanza(row.price)}</span>
+          {row.priceUnconfirmed && (
+            <div className="text-2xs font-semibold text-warning">{t('orders.awaitingConfirmation')}</div>
+          )}
+        </div>
+      ),
     },
     {
       key: 'stockConfirmation',

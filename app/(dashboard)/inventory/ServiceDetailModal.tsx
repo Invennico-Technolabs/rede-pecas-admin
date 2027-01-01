@@ -329,7 +329,7 @@ export function ServiceDetailModal({
                   <label className={labelClassName}>{t('inventory.serviceDetail.phone')}</label>
                   <input
                     className={fieldInputClassName()}
-                    placeholder="e.g. 244 923 456 789"
+                    placeholder={t('common.example', { value: '244 923 456 789' })}
                     value={form.providerPhone}
                     onChange={(e) => updateField('providerPhone', e.target.value)}
                   />

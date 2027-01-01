@@ -92,9 +92,14 @@ export function OrderDetailModal({
     ? 0
     : hasItems
       ? items!
-          .filter((item) => item.availabilityStatus === 'available')
+          .filter((item) => item.availabilityStatus === 'available' || item.availabilityStatus === 'pending')
           .reduce((sum, item) => sum + item.unitPrice + (item.servicePrice ?? 0), 0)
       : Number(detail.unit_price) + Number(detail.service_price || 0);
+  // Until every part is answered the total is what was requested, not what will be paid.
+  const totalUnconfirmed = hasItems
+    ? items!.some((item) => item.availabilityStatus === 'pending')
+    : detail?.status === 'awaiting_stock_confirmation';
+  const totalText = totalUnconfirmed ? `${formatKwanza(total)} · ${t('orders.awaitingConfirmation')}` : formatKwanza(total);
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-foreground/60" onClick={onClose}>
@@ -168,7 +173,7 @@ export function OrderDetailModal({
                       </li>
                     ))}
                   </ul>
-                  <InfoRow label={t('orders.detail.total')} value={formatKwanza(total)} />
+                  <InfoRow label={t('orders.detail.total')} value={totalText} />
                 </Section>
               ) : (
                 <Section title={t('orders.detail.sectionPart')}>
@@ -187,7 +192,7 @@ export function OrderDetailModal({
                       }
                     />
                   )}
-                  <InfoRow label={t('orders.detail.total')} value={formatKwanza(total)} />
+                  <InfoRow label={t('orders.detail.total')} value={totalText} />
                 </Section>
               )}
 
