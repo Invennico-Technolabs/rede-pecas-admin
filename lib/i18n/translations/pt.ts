@@ -2,6 +2,7 @@ import type { Dictionary } from './en';
 
 export const pt: Dictionary = {
   common: {
+    example: 'ex.: {value}',
     cancel: 'Cancelar',
     save: 'Guardar',
     saving: 'A guardar…',
@@ -101,7 +102,7 @@ export const pt: Dictionary = {
     },
     orders: {
       title: 'Encomendas',
-      subtitleDaily: 'Últimas 24 horas por hora, por estado',
+      subtitleDaily: 'Últimas 24 horas por hora (UTC), por estado',
       subtitleMonthly: 'Últimos 30 dias por dia, por estado',
       subtitleYearly: 'Últimos 12 meses por mês, por estado',
       loading: 'A carregar encomendas…',
@@ -113,7 +114,7 @@ export const pt: Dictionary = {
     },
     revenue: {
       title: 'Receita',
-      subtitleDaily: 'Encomendas aprovadas, últimas 24 horas por hora',
+      subtitleDaily: 'Encomendas aprovadas, últimas 24 horas por hora (UTC)',
       subtitleMonthly: 'Encomendas aprovadas, últimos 30 dias por dia',
       subtitleYearly: 'Encomendas aprovadas, últimos 12 meses por mês',
       loading: 'A carregar receita…',
@@ -212,6 +213,7 @@ export const pt: Dictionary = {
     },
   },
   orders: {
+    awaitingConfirmation: 'A aguardar confirmação',
     paymentStatus: {
       pending: 'Pendente',
       approved: 'Aprovada',
@@ -304,7 +306,7 @@ export const pt: Dictionary = {
       rejectMessage: 'O cliente será notificado imediatamente. Esta ação não pode ser revertida.',
       rejectConfirm: 'Rejeitar',
       confirmStockTitle: 'Confirmar stock para a encomenda #{number}?',
-      confirmStockMessage: 'A proforma e as opções de método de pagamento serão enviadas ao cliente imediatamente.',
+      confirmStockMessage: 'O cliente é informado de que a peça está disponível e responde às perguntas sobre instalação e entrega. Só depois recebe a proforma e as opções de pagamento.',
       confirmStockConfirm: 'Confirmar Stock',
       markUnavailableTitle: 'Marcar a encomenda #{number} como stock indisponível?',
       markUnavailableMessage: 'O cliente será notificado imediatamente. Esta ação não pode ser revertida.',
@@ -618,6 +620,9 @@ export const pt: Dictionary = {
       quantity: 'Quantidade',
       description: 'Descrição',
       synonymsLabel: 'Sinónimos / palavras-chave de pesquisa',
+      synonymsPlaceholder: 'ex.: filtro de óleo, filtro do motor',
+      deliveryPlaceholder: 'ex.: Hoje',
+      supplierEditHint: 'As alterações aplicam-se a todos os produtos deste fornecedor. Se escrever o nome de outro fornecedor existente, só este produto passa para ele.',
       sectionClassification: 'Classificação',
       category: 'Categoria',
       subcategory: 'Subcategoria',

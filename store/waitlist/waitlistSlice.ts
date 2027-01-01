@@ -9,7 +9,7 @@ export type WaitlistStatus = 'waiting' | 'notified' | 'ordered' | 'declined';
 export interface WaitlistRequest {
   id: number;
   status: WaitlistStatus;
-  // Display-formatted by the API ("DD/MM/YYYY HH:mm", Luanda time).
+  // Display-formatted by the API ("DD/MM/YYYY HH:mm UTC").
   created_at: string | null;
   notified_at: string | null;
   responded_at: string | null;

@@ -15,8 +15,9 @@ export interface AdminAlert {
   id: number;
   type: AlertType | string;
   order_number: string | null;
-  message: string;
-  // Display-formatted by the API ("DD/MM/YYYY HH:mm", Luanda time); null when unread.
+  message: string; // English
+  message_pt: string | null; // Portuguese; null on old alerts
+  // Display-formatted by the API ("DD/MM/YYYY HH:mm UTC"); null when unread.
   read_at: string | null;
   created_at: string | null;
 }

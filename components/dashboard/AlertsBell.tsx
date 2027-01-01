@@ -25,7 +25,7 @@ const KNOWN_TYPES = new Set([
 export function AlertsBell() {
   const router = useRouter();
   const dispatch = useAppDispatch();
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const { alerts, unreadCount, status } = useAppSelector((state) => state.alerts);
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -117,7 +117,7 @@ export function AlertsBell() {
                       </span>
                       <span className="shrink-0 text-[11px] text-muted-foreground">{alert.created_at}</span>
                     </span>
-                    <span className="mt-0.5 block break-words text-xs text-muted-foreground">{alert.message}</span>
+                    <span className="mt-0.5 block break-words text-xs text-muted-foreground">{(locale === 'pt' && alert.message_pt) || alert.message}</span>
                     {alert.order_number && (
                       <span className="mt-1 block text-xs font-semibold text-primary">
                         {t('alerts.viewOrder', { number: alert.order_number })}

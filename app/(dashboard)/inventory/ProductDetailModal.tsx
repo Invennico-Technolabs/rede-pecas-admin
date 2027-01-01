@@ -319,7 +319,7 @@ export function ProductDetailModal({
                   <label className={labelClassName}>{t('inventory.productDetail.synonymsLabel')}</label>
                   <input
                     className={fieldInputClassName()}
-                    placeholder="e.g. oil filter, filtro de óleo"
+                    placeholder={t('inventory.productDetail.synonymsPlaceholder')}
                     value={form.synonyms}
                     onChange={(e) => updateField('synonyms', e.target.value)}
                   />
@@ -436,7 +436,7 @@ export function ProductDetailModal({
                     <label className={labelClassName}>{t('inventory.productDetail.viscosity')}</label>
                     <input
                       className={fieldInputClassName()}
-                      placeholder="e.g. 15W40"
+                      placeholder={t('common.example', { value: '15W40' })}
                       value={form.viscosity}
                       onChange={(e) => updateField('viscosity', e.target.value)}
                     />
@@ -467,7 +467,7 @@ export function ProductDetailModal({
                   <label className={labelClassName}>{t('inventory.productDetail.deliveryTime')}</label>
                   <input
                     className={fieldInputClassName()}
-                    placeholder="e.g. Today"
+                    placeholder={t('inventory.productDetail.deliveryPlaceholder')}
                     value={form.deliveryTime}
                     onChange={(e) => updateField('deliveryTime', e.target.value)}
                   />
@@ -500,6 +500,7 @@ export function ProductDetailModal({
               </Section>
 
               <Section title={t('inventory.productDetail.sectionSupplier')}>
+                <p className="text-2xs text-muted-foreground">{t('inventory.productDetail.supplierEditHint')}</p>
                 <div>
                   <label className={labelClassName}>{t('inventory.productDetail.supplierName')}</label>
                   <input
@@ -521,7 +522,7 @@ export function ProductDetailModal({
                   <label className={labelClassName}>{t('inventory.productDetail.supplierPhone')}</label>
                   <input
                     className={fieldInputClassName()}
-                    placeholder="e.g. 244 923 456 789"
+                    placeholder={t('common.example', { value: '244 923 456 789' })}
                     value={form.supplierPhone}
                     onChange={(e) => updateField('supplierPhone', e.target.value)}
                   />

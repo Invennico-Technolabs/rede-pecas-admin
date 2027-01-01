@@ -10,6 +10,8 @@ export interface OrderRow {
   number: string;
   customer: string;
   price: number;
+  // The admin hasn't answered every part yet, so the price is the requested total.
+  priceUnconfirmed: boolean;
   quantity: number;
   part: string;
   service: { name: string; price: number | null } | null;
